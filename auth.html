@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login') if mode=='login' else t('register') }} — PrezAI{% endblock %}
+{% block head %}
+<style>
+.auth-page {
+  min-height: calc(100vh - 64px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,106,247,.1) 0%, transparent 70%);
+}
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.5rem;
+  animation: fadeUp .4s ease;
+}
+.auth-title {
+  font-family: var(--font-head);
+  font-size: 1.8rem; font-weight: 700;
+  margin-bottom: .4rem;
+}
+.auth-sub { color: var(--muted); font-size: .9rem; margin-bottom: 2rem; }
+.auth-footer { margin-top: 1.5rem; text-align: center; color: var(--muted); font-size: .9rem; }
+.input-wrap { position: relative; }
+.input-wrap input { padding-right: 2.5rem; }
+.toggle-pw {
+  position: absolute; right: .8rem; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 1rem;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <h1 class="auth-title">
+      {% if mode=='login' %}{% if lang=='uz' %}Xush kelibsiz!{% elif lang=='ru' %}Добро пожаловать!{% else %}Welcome back!{% endif %}
+      {% else %}{% if lang=='uz' %}Hisob yarating{% elif lang=='ru' %}Создать аккаунт{% else %}Create account{% endif %}{% endif %}
+    </h1>
+    <p class="auth-sub">
+      {% if mode=='login' %}{% if lang=='uz' %}Davom etish uchun kiring{% elif lang=='ru' %}Войдите для продолжения{% else %}Sign in to continue{% endif %}
+      {% else %}{% if lang=='uz' %}Bepul boshlang{% elif lang=='ru' %}Начните бесплатно{% else %}Get started for free{% endif %}{% endif %}
+    </p>
+
+    <div id="alert-box"></div>
+
+    <div class="form-group">
+      <label>{{ t('username') }}</label>
+      <input type="text" id="username" placeholder="{% if lang=='uz' %}masalan: shahzod{% elif lang=='ru' %}например: ivan{% else %}e.g. johndoe{% endif %}" autocomplete="username">
+    </div>
+    {% if mode=='register' %}
+    <div class="form-group">
+      <label>{{ t('email') }}</label>
+      <input type="email" id="email" placeholder="email@example.com">
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label>{{ t('password') }}</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="••••••••" autocomplete="{% if mode=='login' %}current-password{% else %}new-password{% endif %}">
+        <button class="toggle-pw" onclick="togglePw()" type="button">👁</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.8rem" onclick="submit()">
+      {{ t('login') if mode=='login' else t('register') }}
+    </button>
+
+    <div class="auth-footer">
+      {% if mode=='login' %}
+        {% if lang=='uz' %}Hisobingiz yo'qmi? <a href="/register">Ro'yxatdan o'ting</a>
+        {% elif lang=='ru' %}Нет аккаунта? <a href="/register">Зарегистрируйтесь</a>
+        {% else %}No account? <a href="/register">Sign up</a>{% endif %}
+      {% else %}
+        {% if lang=='uz' %}Hisobingiz bormi? <a href="/login">Kiring</a>
+        {% elif lang=='ru' %}Уже есть аккаунт? <a href="/login">Войдите</a>
+        {% else %}Have an account? <a href="/login">Sign in</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+const MODE = "{{ mode }}";
+function togglePw() {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+function showAlert(msg, type='error') {
+  document.getElementById('alert-box').innerHTML =
+    `<div class="alert alert-${type}">${msg}</div>`;
+}
+async function submit() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const email = MODE === 'register' ? document.getElementById('email')?.value.trim() : null;
+
+  if (!username || !password || (MODE === 'register' && !email)) {
+    showAlert("{{ t('fields_required') }}"); return;
+  }
+
+  const body = { username, password };
+  if (email) body.email = email;
+
+  const res = await fetch('/' + MODE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.success) {
+    window.location.href = '/dashboard';
+  } else {
+    showAlert(data.error || 'Xato');
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+{% endblock %}

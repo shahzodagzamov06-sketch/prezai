@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% set logged_in = true %}
+{% block title %}{{ t('new_presentation') }} — PrezAI{% endblock %}
+{% block head %}
+<style>
+.gen-page {
+  max-width: 700px; margin: 0 auto;
+  padding: 3rem 2rem;
+}
+.gen-title {
+  font-family: var(--font-head);
+  font-size: 2rem; font-weight: 700;
+  margin-bottom: .4rem;
+}
+.gen-sub { color: var(--muted); margin-bottom: 2.5rem; }
+.slider-wrap { display: flex; align-items: center; gap: 1rem; }
+.slider-wrap input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface2);
+  border: none; padding: 0;
+  outline: none;
+  cursor: pointer;
+}
+.slider-wrap input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.slider-val {
+  min-width: 40px; text-align: center;
+  font-weight: 600; color: var(--accent);
+  font-size: 1.1rem;
+}
+.tone-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: .6rem;
+}
+.tone-opt {
+  padding: .7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .2s;
+  font-size: .9rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.tone-opt:hover { border-color: var(--accent); }
+.tone-opt.selected {
+  border-color: var(--accent);
+  background: rgba(124,106,247,.1);
+  color: var(--accent);
+}
+.lang-grid {
+  display: flex; gap: .6rem;
+}
+.lang-opt {
+  flex: 1; padding: .65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s;
+  font-weight: 600;
+}
+.lang-opt:hover { border-color: var(--accent); }
+.lang-opt.selected {
+  border-color: var(--accent);
+  background: rgba(124,106,247,.1);
+  color: var(--accent);
+}
+.loading-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(10,10,15,.9);
+  backdrop-filter: blur(10px);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1.5rem;
+}
+.loading-overlay.active { display: flex; }
+.loader {
+  width: 60px; height: 60px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-family: var(--font-head);
+  font-size: 1.2rem; color: var(--text);
+}
+.loading-sub { color: var(--muted); font-size: .9rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="gen-page">
+  <h1 class="gen-title">+ {{ t('new_presentation') }}</h1>
+  <p class="gen-sub">
+    {% if lang=='uz' %}Mavzu va sozlamalarni kiriting, AI qolganini qiladi{% elif lang=='ru' %}Введите тему и настройки — AI сделает остальное{% else %}Enter your topic and settings — AI does the rest{% endif %}
+  </p>
+
+  <div id="alert-box"></div>
+
+  <div class="form-group">
+    <label>{{ t('topic') }}</label>
+    <input type="text" id="topic" placeholder="{% if lang=='uz' %}masalan: Sun'iy intellekt va kelajak{% elif lang=='ru' %}например: Искусственный интеллект и будущее{% else %}e.g. Artificial Intelligence and the Future{% endif %}" style="font-size:1rem;padding:1rem">
+  </div>
+
+  <div class="form-group">
+    <label>{{ t('slide_count') }}</label>
+    <div class="slider-wrap">
+      <input type="range" id="slides" min="3" max="20" value="8" oninput="document.getElementById('slide-val').textContent=this.value">
+      <div class="slider-val" id="slide-val">8</div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{ t('language') }}</label>
+    <div class="lang-grid">
+      <div class="lang-opt selected" data-val="uz" onclick="selectLang(this)">🇺🇿 O'zbek</div>
+      <div class="lang-opt" data-val="ru" onclick="selectLang(this)">🇷🇺 Русский</div>
+      <div class="lang-opt" data-val="en" onclick="selectLang(this)">🇬🇧 English</div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{ t('tone') }}</label>
+    <div class="tone-grid">
+      <div class="tone-opt selected" data-val="professional" onclick="selectTone(this)">💼 {{ t('tone_professional') }}</div>
+      <div class="tone-opt" data-val="creative" onclick="selectTone(this)">🎨 {{ t('tone_creative') }}</div>
+      <div class="tone-opt" data-val="academic" onclick="selectTone(this)">🎓 {{ t('tone_academic') }}</div>
+      <div class="tone-opt" data-val="simple" onclick="selectTone(this)">✨ {{ t('tone_simple') }}</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" style="width:100%;justify-content:center;padding:1rem;font-size:1rem;margin-top:.5rem" onclick="generate()">
+    {{ t('generate') }} →
+  </button>
+</div>
+
+<div class="loading-overlay" id="loading">
+  <div class="loader"></div>
+  <div class="loading-text">{{ t('generating') }}</div>
+  <div class="loading-sub">
+    {% if lang=='uz' %}AI prezentatsiyangizni yaratmoqda...{% elif lang=='ru' %}AI создаёт вашу презентацию...{% else %}AI is creating your presentation...{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+let selectedLang = '{{ lang }}';
+let selectedTone = 'professional';
+
+// Set initial lang
+document.querySelectorAll('.lang-opt').forEach(el => el.classList.remove('selected'));
+const defaultLang = document.querySelector(`.lang-opt[data-val="${selectedLang}"]`);
+if (defaultLang) defaultLang.classList.add('selected');
+
+function selectLang(el) {
+  document.querySelectorAll('.lang-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLang = el.dataset.val;
+}
+function selectTone(el) {
+  document.querySelectorAll('.tone-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTone = el.dataset.val;
+}
+function showAlert(msg, type='error') {
+  document.getElementById('alert-box').innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+async function generate() {
+  const topic = document.getElementById('topic').value.trim();
+  const slides = document.getElementById('slides').value;
+  if (!topic || topic.length < 3) {
+    showAlert('{{ t("char_min") }}'); return;
+  }
+  document.getElementById('loading').classList.add('active');
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, slides: parseInt(slides), lang: selectedLang, tone: selectedTone })
+    });
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = '/presentation/' + data.id;
+    } else {
+      document.getElementById('loading').classList.remove('active');
+      showAlert(data.error || 'Xato yuz berdi');
+    }
+  } catch (e) {
+    document.getElementById('loading').classList.remove('active');
+    showAlert('Ulanish xatosi: ' + e.message);
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) generate(); });
+{% endblock %}

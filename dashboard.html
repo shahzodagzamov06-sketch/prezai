@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% set logged_in = true %}
+{% block title %}{{ t('dashboard') }} — PrezAI{% endblock %}
+{% block head %}
+<style>
+.dash-page { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+.dash-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;
+}
+.dash-title {
+  font-family: var(--font-head);
+  font-size: 1.8rem; font-weight: 700;
+}
+.dash-sub { color: var(--muted); margin-top: .3rem; font-size: .9rem; }
+.pres-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.2rem;
+}
+.pres-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  transition: border-color .2s, transform .2s;
+}
+.pres-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.pres-lang {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 6px;
+  font-size: .75rem;
+  background: rgba(124,106,247,.15);
+  color: var(--accent);
+  margin-bottom: .8rem;
+}
+.pres-title {
+  font-family: var(--font-head);
+  font-size: 1rem; font-weight: 600;
+  margin-bottom: .4rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pres-meta { color: var(--muted); font-size: .8rem; margin-bottom: 1rem; }
+.pres-actions { display: flex; gap: .6rem; }
+.empty-state {
+  text-align: center; padding: 5rem 2rem;
+  color: var(--muted);
+}
+.empty-state .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+.empty-state h3 { font-family: var(--font-head); font-size: 1.3rem; margin-bottom: .5rem; color: var(--text); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-title">
+        {% if lang=='uz' %}Salom, {{ username }}! 👋
+        {% elif lang=='ru' %}Привет, {{ username }}! 👋
+        {% else %}Hello, {{ username }}! 👋{% endif %}
+      </h1>
+      <p class="dash-sub">{{ t('my_presentations') }}</p>
+    </div>
+    <a href="/generate" class="btn btn-primary">+ {{ t('new_presentation') }}</a>
+  </div>
+
+  {% if presentations %}
+    <div class="pres-grid">
+      {% for pres in presentations %}
+      <div class="pres-card fade-up" id="card-{{ pres.id }}">
+        <div class="pres-lang">{{ pres.lang.upper() }} · {{ pres.tone }}</div>
+        <div class="pres-title" title="{{ pres.title }}">{{ pres.title }}</div>
+        <div class="pres-meta">
+          {{ pres.slides }} {% if lang=='uz' %}slayd{% elif lang=='ru' %}слайдов{% else %}slides{% endif %} ·
+          {{ pres.created[:10] }}
+        </div>
+        <div class="pres-actions">
+          <a href="/presentation/{{ pres.id }}" class="btn btn-outline" style="font-size:.82rem;padding:.45rem .9rem">
+            {{ t('view') }}
+          </a>
+          <button class="btn btn-danger" style="font-size:.82rem;padding:.45rem .9rem"
+                  onclick="deletePres('{{ pres.id }}')">
+            {{ t('delete') }}
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <h3>{{ t('no_presentations') }}</h3>
+      <p style="margin-bottom:1.5rem">
+        {% if lang=='uz' %}Birinchi prezentatsiyangizni yarating!
+        {% elif lang=='ru' %}Создайте свою первую презентацию!
+        {% else %}Create your first presentation!{% endif %}
+      </p>
+      <a href="/generate" class="btn btn-primary">+ {{ t('new_presentation') }}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+async function deletePres(id) {
+  if (!confirm('{% if lang=="uz" %}O\'chirishni tasdiqlaysizmi?{% elif lang=="ru" %}Удалить презентацию?{% else %}Delete this presentation?{% endif %}')) return;
+  const res = await fetch('/delete/' + id, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    const el = document.getElementById('card-' + id);
+    el.style.opacity = '0'; el.style.transform = 'scale(.9)';
+    el.style.transition = 'all .3s';
+    setTimeout(() => el.remove(), 300);
+  }
+}
+{% endblock %}

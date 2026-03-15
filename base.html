@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}PrezAI{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1e1e2a;
+  --accent: #7c6af7;
+  --accent2: #f76a8a;
+  --accent3: #6af7c8;
+  --text: #e8e8f0;
+  --muted: #7a7a9a;
+  --border: #2a2a3a;
+  --radius: 14px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { opacity: .8; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,15,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-family: var(--font-head);
+  font-size: 1.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links { display: flex; align-items: center; gap: 1rem; }
+.nav-links a, .nav-links button {
+  font-family: var(--font-body);
+  font-size: .9rem; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+  transition: color .2s;
+}
+.nav-links a:hover, .nav-links button:hover { color: var(--text); }
+.lang-btn {
+  padding: .3rem .6rem;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px;
+  font-size: .8rem !important;
+}
+.lang-btn.active {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .65rem 1.4rem;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: .9rem; font-weight: 500;
+  cursor: pointer; border: none;
+  transition: all .2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #5a4fd4);
+  color: #fff;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,106,247,.3); }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger {
+  background: rgba(247,106,138,.15);
+  border: 1px solid rgba(247,106,138,.3);
+  color: var(--accent2);
+}
+.btn-danger:hover { background: rgba(247,106,138,.25); }
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+/* FORM */
+.form-group { margin-bottom: 1.2rem; }
+.form-group label {
+  display: block; margin-bottom: .4rem;
+  font-size: .85rem; color: var(--muted);
+  font-weight: 500;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .75rem 1rem;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: .95rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent);
+}
+.form-group select option { background: var(--surface2); }
+
+/* ALERT */
+.alert {
+  padding: .8rem 1rem;
+  border-radius: 10px;
+  font-size: .9rem;
+  margin-bottom: 1rem;
+}
+.alert-error { background: rgba(247,106,138,.12); border: 1px solid rgba(247,106,138,.3); color: var(--accent2); }
+.alert-success { background: rgba(106,247,200,.1); border: 1px solid rgba(106,247,200,.3); color: var(--accent3); }
+
+/* MAIN CONTENT */
+main { min-height: calc(100vh - 64px); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .5s ease forwards; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">PrezAI</a>
+  <div class="nav-links">
+    <a href="/set-lang/uz" class="lang-btn {% if lang=='uz' %}active{% endif %}">UZ</a>
+    <a href="/set-lang/ru" class="lang-btn {% if lang=='ru' %}active{% endif %}">RU</a>
+    <a href="/set-lang/en" class="lang-btn {% if lang=='en' %}active{% endif %}">EN</a>
+    {% if logged_in is defined and logged_in %}
+      <a href="/dashboard">{{ t('dashboard') }}</a>
+      <a href="/generate" class="btn btn-primary" style="padding:.4rem 1rem;font-size:.85rem">+ {{ t('new_presentation') }}</a>
+      <a href="/logout">{{ t('logout') }}</a>
+    {% else %}
+      <a href="/login">{{ t('login') }}</a>
+      <a href="/register" class="btn btn-primary" style="padding:.4rem 1rem;font-size:.85rem">{{ t('register') }}</a>
+    {% endif %}
+  </div>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+<script>
+{% block scripts %}{% endblock %}
+</script>
+</body>
+</html>

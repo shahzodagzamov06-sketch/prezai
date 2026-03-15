@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}PrezAI — {{ t('hero_title') }}{% endblock %}
+{% block head %}
+<style>
+.hero {
+  min-height: calc(100vh - 64px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,106,247,.15) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 80% 60%, rgba(247,106,138,.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .4rem 1rem;
+  background: rgba(124,106,247,.12);
+  border: 1px solid rgba(124,106,247,.3);
+  border-radius: 50px;
+  font-size: .8rem; color: var(--accent);
+  margin-bottom: 2rem;
+  animation: fadeUp .4s ease;
+}
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  max-width: 800px;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #fff 0%, #a89cf0 60%, var(--accent2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeUp .5s ease .1s both;
+}
+.hero p {
+  color: var(--muted);
+  font-size: 1.15rem;
+  max-width: 550px;
+  margin-bottom: 2.5rem;
+  line-height: 1.7;
+  animation: fadeUp .5s ease .2s both;
+}
+.hero-cta {
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  animation: fadeUp .5s ease .3s both;
+}
+.features {
+  padding: 5rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  transition: border-color .3s, transform .3s;
+}
+.feature-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+}
+.feature-icon {
+  font-size: 2rem; margin-bottom: 1rem;
+}
+.feature-card h3 {
+  font-family: var(--font-head);
+  font-size: 1.1rem; margin-bottom: .6rem;
+}
+.feature-card p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.section-label {
+  font-size: .8rem; color: var(--accent);
+  text-transform: uppercase; letter-spacing: .1em;
+  margin-bottom: .8rem;
+}
+.section-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+}
+.stats {
+  display: flex; gap: 3rem; justify-content: center;
+  flex-wrap: wrap;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 2rem 0;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: var(--font-head);
+  font-size: 2.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
+</style>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-badge">✨ AI Powered</div>
+  <h1>{{ t('hero_title') }}</h1>
+  <p>{{ t('hero_sub') }}</p>
+  <div class="hero-cta">
+    {% if logged_in %}
+      <a href="/generate" class="btn btn-primary" style="font-size:1rem;padding:.8rem 2rem">
+        + {{ t('new_presentation') }}
+      </a>
+      <a href="/dashboard" class="btn btn-outline" style="font-size:1rem;padding:.8rem 2rem">
+        {{ t('dashboard') }}
+      </a>
+    {% else %}
+      <a href="/register" class="btn btn-primary" style="font-size:1rem;padding:.8rem 2rem">
+        {{ t('get_started') }} →
+      </a>
+      <a href="/login" class="btn btn-outline" style="font-size:1rem;padding:.8rem 2rem">
+        {{ t('login') }}
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">{% if lang=='uz' %}Til{% elif lang=='ru' %}Языка{% else %}Languages{% endif %}</div></div>
+  <div class="stat-item"><div class="stat-num">20+</div><div class="stat-label">{% if lang=='uz' %}Slayd imkoniyati{% elif lang=='ru' %}Слайдов{% else %}Slides{% endif %}</div></div>
+  <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">{% if lang=='uz' %}Uslub{% elif lang=='ru' %}Стиля{% else %}Tones{% endif %}</div></div>
+  <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">{% if lang=='uz' %}Mavzu{% elif lang=='ru' %}Тем{% else %}Topics{% endif %}</div></div>
+</div>
+
+<section class="features">
+  <div style="text-align:center;margin-bottom:1rem">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">
+      {% if lang=='uz' %}Nima imkoniyatlar bor?
+      {% elif lang=='ru' %}Что умеет PrezAI?
+      {% else %}What can PrezAI do?{% endif %}
+    </h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <h3>{% if lang=='uz' %}3 ta til{% elif lang=='ru' %}3 языка{% else %}3 Languages{% endif %}</h3>
+      <p>{% if lang=='uz' %}O'zbek, Rus va Ingliz tillarida professional kontent{% elif lang=='ru' %}Профессиональный контент на узбекском, русском и английском{% else %}Professional content in Uzbek, Russian and English{% endif %}</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>{% if lang=='uz' %}AI kuchi{% elif lang=='ru' %}Сила AI{% else %}AI Powered{% endif %}</h3>
+      <p>{% if lang=='uz' %}Claude AI yordamida aniq va bexato matn yaratish{% elif lang=='ru' %}Точный и безошибочный текст с помощью Claude AI{% else %}Accurate and error-free text powered by Claude AI{% endif %}</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <h3>{% if lang=='uz' %}4 ta uslub{% elif lang=='ru' %}4 стиля{% else %}4 Tones{% endif %}</h3>
+      <p>{% if lang=='uz' %}Professional, ijodiy, akademik va oddiy uslublar{% elif lang=='ru' %}Профессиональный, творческий, академический и простой{% else %}Professional, creative, academic and simple tones{% endif %}</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💾</div>
+      <h3>{% if lang=='uz' %}Saqlash{% elif lang=='ru' %}Сохранение{% else %}Save & Access{% endif %}</h3>
+      <p>{% if lang=='uz' %}Barcha prezentatsiyalar hisobingizda saqlanadi{% elif lang=='ru' %}Все презентации сохраняются в вашем аккаунте{% else %}All presentations saved in your account{% endif %}</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>{% if lang=='uz' %}Barcha sohalar{% elif lang=='ru' %}Все отрасли{% else %}All Industries{% endif %}</h3>
+      <p>{% if lang=='uz' %}Biznes, ta'lim, tibbiyot, texnologiya va boshqalar{% elif lang=='ru' %}Бизнес, образование, медицина, технологии и другое{% else %}Business, education, medicine, technology and more{% endif %}</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>{% if lang=='uz' %}Tez yaratish{% elif lang=='ru' %}Быстрая генерация{% else %}Fast Generation{% endif %}</h3>
+      <p>{% if lang=='uz' %}Bir necha soniyada to'liq prezentatsiya tayyor{% elif lang=='ru' %}Полная презентация готова за секунды{% else %}Full presentation ready in seconds{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
